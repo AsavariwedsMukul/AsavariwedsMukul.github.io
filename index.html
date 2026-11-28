@@ -12,17 +12,15 @@
 <meta name="application-name" content="Asavari &amp; Mukul">
 <meta name="apple-mobile-web-app-title" content="Asavari &amp; Mukul">
 
-<!-- Link preview (WhatsApp, iMessage, Telegram, Facebook, X).
-     These URLs must be absolute and public: replace YOUR-DOMAIN with the address this page is published at
-     and upload og-image.jpg and apple-touch-icon.png next to index.html. -->
-<link rel="canonical" href="https://YOUR-DOMAIN/">
+<!-- Link preview (WhatsApp, iMessage, Telegram, Facebook, X). The image URLs must be absolute and public. -->
+<link rel="canonical" href="https://asavariwedsmukul.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Asavari &amp; Mukul">
 <meta property="og:locale" content="en_IN">
-<meta property="og:url" content="https://YOUR-DOMAIN/">
+<meta property="og:url" content="https://asavariwedsmukul.github.io/">
 <meta property="og:title" content="Asavari &amp; Mukul · Wedding Invitation">
 <meta property="og:description" content="Join us for the wedding · Monday, 22 February 2027 · Panvel. Tap to open your invitation.">
-<meta property="og:image" content="https://YOUR-DOMAIN/og-image.jpg">
+<meta property="og:image" content="https://asavariwedsmukul.github.io/og-image.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -30,7 +28,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Asavari &amp; Mukul · Wedding Invitation">
 <meta name="twitter:description" content="Join us for the wedding · Monday, 22 February 2027 · Panvel.">
-<meta name="twitter:image" content="https://YOUR-DOMAIN/og-image.jpg">
+<meta name="twitter:image" content="https://asavariwedsmukul.github.io/og-image.jpg">
 <meta name="twitter:image:alt" content="Wedding invitation of Asavari and Mukul, Monday 22 February 2027, Panvel">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -469,4 +467,171 @@
 
   // Without motion support, or if the guest prefers reduced motion, skip the envelope.
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced || ... (8 KB left)
+  if (reduced || typeof Element.prototype.animate !== 'function') {
+    intro.hidden = true;
+    invite.hidden = false;
+    return;
+  }
+
+  var OUT = 'cubic-bezier(.16,1,.3,1)';
+  // Petal colours, all taken from the invitation's own palette: the blush family in ten shades,
+  // then accents from the roses (mauve, plum), blossom centres (golds), leaves (sage) and paper (peach, ivory).
+  var PETALS = [
+    '#f1e5e7', '#ead6d8', '#e3c9c9', '#dcbfc0', '#d6bcb6', '#d9a9b0', '#cfb0b3', '#c9afb9', '#bf9aa8', '#b58a9a',
+    '#a98898', '#93697a', '#d6bd7e', '#e8d9a8', '#e6bfae', '#8c986c', '#aab68f', '#f4ede2'
+  ];
+  var opening = false;
+
+  function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+  function animate(el, keyframes, options) {
+    options.fill = options.fill || 'forwards';
+    return el.animate(keyframes, options);
+  }
+
+  /* The invitation is laid out, invisibly, while the guest looks at the envelope. The letter inside
+     the envelope is a scaled copy of it, so opening only moves and fades layers; no text appears
+     late and nothing needs to be laid out mid-animation. */
+  function prepare() {
+    if (!invite.hidden) return;
+    document.documentElement.style.overflow = 'hidden';
+    invite.style.opacity = '0';
+    invite.style.pointerEvents = 'none';
+    invite.inert = true;
+    invite.hidden = false;
+    card.style.willChange = 'transform, opacity';   // build the card's layer now, not mid-animation
+    fillLetter();
+  }
+
+  function fillLetter() {
+    var field = card.querySelector('.field');
+    var fieldWidth = field.offsetWidth, letterWidth = letter.clientWidth;
+    if (!fieldWidth || !letterWidth) return;
+    var copy = field.cloneNode(true);
+    copy.style.width = fieldWidth + 'px';
+    copy.style.transform = 'scale(' + (letterWidth / fieldWidth) + ')';
+    letter.textContent = '';
+    letter.appendChild(copy);
+  }
+
+  var resizeTimer;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { if (!opening && !invite.hidden) fillLetter(); }, 150);
+  });
+
+  var idle = window.requestIdleCallback || function (fn) { setTimeout(fn, 600); };
+  window.addEventListener('load', function () { idle(prepare, { timeout: 1500 }); });
+
+  envelope.addEventListener('click', function () {
+    if (opening) return;
+    opening = true;
+    openEnvelope();
+  });
+
+  function openEnvelope() {
+    prepare();
+    seal.style.animation = 'none';
+    envelope.style.animation = 'none';
+    animate($('caption'), [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
+
+    // 1. the seal is pressed
+    animate(seal, [{ transform: 'scale(1)' }, { transform: 'scale(.9)' }], { duration: 140, easing: 'cubic-bezier(.3,0,.7,1)' })
+      .finished
+      .then(function () {
+        // 2. it cracks in two; the halves arc outward, then fall
+        animate($('seal-l'), [
+          { transform: 'none', opacity: 1, easing: 'cubic-bezier(.2,.6,.4,1)' },
+          { transform: 'translate(-18px, -6px) rotate(-14deg)', opacity: 1, offset: .3, easing: 'cubic-bezier(.5,0,.9,.6)' },
+          { transform: 'translate(-34px, 60px) rotate(-40deg)', opacity: 0 }
+        ], { duration: 720 });
+        animate($('seal-r'), [
+          { transform: 'none', opacity: 1, easing: 'cubic-bezier(.2,.6,.4,1)' },
+          { transform: 'translate(16px, -8px) rotate(12deg)', opacity: 1, offset: .3, easing: 'cubic-bezier(.5,0,.9,.6)' },
+          { transform: 'translate(36px, 64px) rotate(36deg)', opacity: 0 }
+        ], { duration: 760 });
+        animate($('seal-shadow'), [{ opacity: 1 }, { opacity: 0 }], { duration: 200 });
+        return wait(90);
+      })
+      .then(function () {
+        // 3. the flap swings open, overshoots slightly and settles, darkening as it turns edge-on
+        animate(flap, [
+          { transform: 'rotateX(0deg)', easing: 'cubic-bezier(.5,0,.3,1)' },
+          { transform: 'rotateX(188deg)', offset: .78, easing: 'cubic-bezier(.4,0,.4,1)' },
+          { transform: 'rotateX(180deg)' }
+        ], { duration: 820 });
+        animate($('shade'), [{ opacity: 0 }, { opacity: .4, offset: .4 }, { opacity: .4 }], { duration: 820, easing: 'cubic-bezier(.5,0,.3,1)' });
+        setTimeout(function () { flap.style.zIndex = 0; }, 330);
+        return wait(500);
+      })
+      .then(function () {
+        // 4. the letter glides out of the pocket
+        return animate(letter, [
+          { transform: 'translateY(0)', easing: 'cubic-bezier(.3,0,.2,1)' },
+          { transform: 'translateY(-59%)', offset: .72, easing: 'cubic-bezier(.4,0,.3,1)' },
+          { transform: 'translateY(-56%)' }
+        ], { duration: 900 }).finished;
+      })
+      .then(function () { return wait(60); })
+      .then(expand);
+  }
+
+  // 5. the letter grows into the full card while the envelope drops away
+  function expand() {
+    var from = letter.getBoundingClientRect();
+    window.scrollTo(0, 0);
+    invite.style.opacity = '';
+    invite.style.pointerEvents = '';
+    invite.inert = false;
+    document.documentElement.style.overflow = '';
+
+    var to = card.getBoundingClientRect();
+    var scale = from.width / to.width;
+    card.style.transformOrigin = '0 0';
+
+    var grow = animate(card, [
+      { transform: 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) scale(' + scale + ')', opacity: 0 },
+      { opacity: 1, offset: .2 },
+      { transform: 'none', opacity: 1 }
+    ], { duration: 900, easing: OUT, fill: 'none' });
+    animate(letter, [{ opacity: 1 }, { opacity: 0 }], { duration: 220 });
+    animate(envelope, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(90px) scale(.96)', opacity: 0 }],
+      { duration: 650, easing: 'cubic-bezier(.5,0,.75,0)' });
+    animate(invite.querySelector('.below'), [{ opacity: 0 }, { opacity: 1 }],
+      { duration: 600, delay: 900, easing: 'ease-out', fill: 'backwards' });
+
+    grow.finished.then(function () {
+      intro.hidden = true;
+      card.style.transformOrigin = '';
+      card.style.willChange = '';
+      card.tabIndex = -1;
+      card.focus({ preventScroll: true });
+    });
+    // Petals start once the card is already moving, in two batches, so their creation never lands on the same frame as the card's.
+    setTimeout(function () { fallingPetals(23); }, 500);
+    setTimeout(function () { fallingPetals(23); }, 850);
+  }
+
+  function fallingPetals(count) {
+    var box = document.createElement('div'), html = '';
+    box.className = 'petals';
+    box.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < count; i++) {
+      var depth = Math.random();                       // 0 = far (small, slow), 1 = near (large, quick)
+      var size = 9 + depth * 11;
+      var fall = 6.6 - depth * 2.6 + Math.random() * 1.2;
+      html += '<span class="petal" style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + size.toFixed(1) +
+        'px;height:' + (size * 1.3).toFixed(1) + 'px;--x:' + (Math.random() * 140 - 70).toFixed(0) +
+        'px;animation-duration:' + fall.toFixed(2) + 's;animation-delay:' + (.3 + Math.random() * 2.2).toFixed(2) + 's">' +
+        '<i style="--c:' + PETALS[i % PETALS.length] + ';--s:' + (12 + Math.random() * 24).toFixed(0) +
+        'px;--r:' + (20 + Math.random() * 55).toFixed(0) + 'deg;animation-duration:' + (.8 + Math.random() * 1).toFixed(2) +
+        's;animation-delay:-' + (Math.random() * 2).toFixed(2) + 's"></i></span>';
+    }
+    box.innerHTML = html;
+    document.body.appendChild(box);
+    setTimeout(function () { box.remove(); }, 11000);
+  }
+
+})();
+</script>
+</body>
+</html>
