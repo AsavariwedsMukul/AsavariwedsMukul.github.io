@@ -528,7 +528,34 @@
     openEnvelope();
   });
 
+  /* On phones and tablets, hide the browser bars as the guest taps the seal; the tap is the user gesture
+     fullscreen requires. Not used with a mouse (taking over a desktop screen is intrusive) and silently
+     ignored where unsupported (iPhone Safari). The animation waits for the resize to settle, never longer than 600ms,
+     so the envelope doesn't jump while the seal is cracking. */
+  function enterFullscreen() {
+    var root = document.documentElement;
+    var request = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (!request || document.fullscreenElement || !window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
+      return Promise.resolve();
+    }
+    return new Promise(function (resolve) {
+      var done = function () {
+        document.removeEventListener('fullscreenchange', done);
+        document.removeEventListener('webkitfullscreenchange', done);
+        resolve();
+      };
+      document.addEventListener('fullscreenchange', done);
+      document.addEventListener('webkitfullscreenchange', done);
+      setTimeout(done, 600);
+      try {
+        var result = request.call(root, { navigationUI: 'hide' });
+        if (result && result.catch) result.catch(done);
+      } catch (e) { done(); }
+    });
+  }
+
   function openEnvelope() {
+    var fullscreen = enterFullscreen();
     prepare();
     seal.style.animation = 'none';
     envelope.style.animation = 'none';
@@ -537,6 +564,7 @@
     // 1. the seal is pressed
     animate(seal, [{ transform: 'scale(1)' }, { transform: 'scale(.9)' }], { duration: 140, easing: 'cubic-bezier(.3,0,.7,1)' })
       .finished
+      .then(function () { return fullscreen; })
       .then(function () {
         // 2. it cracks in two; the halves arc outward, then fall
         animate($('seal-l'), [
