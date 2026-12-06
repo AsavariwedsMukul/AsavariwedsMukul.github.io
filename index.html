@@ -480,26 +480,31 @@
   var intro = $('intro'), envelope = $('envelope'), letter = $('letter'), flap = $('flap'),
       seal = $('seal'), invite = $('invite'), card = $('card'), music = $('weddingMusic');
   var introMusicLoop = true;
+  var soundEnabled = false;
 
-  // The short musical pickup repeats while the envelope is closed/opening.
-  function startIntroMusic() {
+  // First tap unlocks playback and loops the 31–33s envelope-closed cue.
+  // The next tap starts the opening at exactly 33s and lets the track continue.
+  function startClosedEnvelopeMusic() {
     if (!music) return;
+    introMusicLoop = true;
     music.loop = false;
-    music.currentTime = 31;
-    music.play().catch(function () {});
+    try { music.currentTime = 31; } catch (e) {}
+    var playback = music.play();
+    if (playback && playback.catch) playback.catch(function () {});
   }
   function keepIntroMusicLooping() {
-    if (introMusicLoop && music && music.currentTime >= 33) {
+    if (introMusicLoop && music && music.currentTime >= 32.95) {
       music.currentTime = 31;
     }
   }
-  function startMainMusic() {
+  function startOpeningMusic() {
     if (!music) return;
     introMusicLoop = false;
     music.removeEventListener('timeupdate', keepIntroMusicLooping);
     music.loop = false;
-    music.currentTime = 33;
-    music.play().catch(function () {});
+    try { music.currentTime = 33; } catch (e) {}
+    var playback = music.play();
+    if (playback && playback.catch) playback.catch(function () {});
   }
   if (music) music.addEventListener('timeupdate', keepIntroMusicLooping);
 
@@ -562,8 +567,17 @@
 
   envelope.addEventListener('click', function () {
     if (opening) return;
+    // Browsers require a guest gesture before audio can play. Use the first tap
+    // to make the closed-envelope musical cue audible; the second tap opens it.
+    if (!soundEnabled) {
+      soundEnabled = true;
+      startClosedEnvelopeMusic();
+      var captionText = $('caption').querySelector('b');
+      if (captionText) captionText.textContent = 'Music is playing · Tap again to open';
+      return;
+    }
     opening = true;
-    startIntroMusic();
+    startOpeningMusic();
     openEnvelope();
   });
 
@@ -639,7 +653,6 @@
       { duration: 600, delay: 900, easing: 'ease-out', fill: 'backwards' });
 
     grow.finished.then(function () {
-      startMainMusic();
       intro.hidden = true;
       card.style.transformOrigin = '';
       card.style.willChange = '';
