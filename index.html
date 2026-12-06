@@ -467,13 +467,41 @@
   </div>
 </div>
 
+<!-- Wedding music: starts with the envelope interaction -->
+<audio id="weddingMusic" preload="auto">
+  <source src="tilak-kamod.mp3" type="audio/mpeg">
+</audio>
+
 <script>
 (function () {
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); };
   var intro = $('intro'), envelope = $('envelope'), letter = $('letter'), flap = $('flap'),
-      seal = $('seal'), invite = $('invite'), card = $('card');
+      seal = $('seal'), invite = $('invite'), card = $('card'), music = $('weddingMusic');
+  var introMusicLoop = true;
+
+  // The short musical pickup repeats while the envelope is closed/opening.
+  function startIntroMusic() {
+    if (!music) return;
+    music.loop = false;
+    music.currentTime = 31;
+    music.play().catch(function () {});
+  }
+  function keepIntroMusicLooping() {
+    if (introMusicLoop && music && music.currentTime >= 33) {
+      music.currentTime = 31;
+    }
+  }
+  function startMainMusic() {
+    if (!music) return;
+    introMusicLoop = false;
+    music.removeEventListener('timeupdate', keepIntroMusicLooping);
+    music.loop = false;
+    music.currentTime = 33;
+    music.play().catch(function () {});
+  }
+  if (music) music.addEventListener('timeupdate', keepIntroMusicLooping);
 
   // Without motion support, or if the guest prefers reduced motion, skip the envelope.
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -535,6 +563,7 @@
   envelope.addEventListener('click', function () {
     if (opening) return;
     opening = true;
+    startIntroMusic();
     openEnvelope();
   });
 
@@ -610,6 +639,7 @@
       { duration: 600, delay: 900, easing: 'ease-out', fill: 'backwards' });
 
     grow.finished.then(function () {
+      startMainMusic();
       intro.hidden = true;
       card.style.transformOrigin = '';
       card.style.willChange = '';
