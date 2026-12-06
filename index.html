@@ -488,6 +488,33 @@
     if (playback && playback.catch) playback.catch(function () {});
   }
 
+  // Pause music when the page is hidden/minimised, and resume from the same
+  // position when the guest returns to the invitation.
+  var resumeMusicWhenVisible = false;
+  document.addEventListener('visibilitychange', function () {
+    if (!music || !opening) return;
+    if (document.hidden) {
+      resumeMusicWhenVisible = !music.paused && !music.ended;
+      if (resumeMusicWhenVisible) music.pause();
+    } else if (resumeMusicWhenVisible && !music.ended) {
+      resumeMusicWhenVisible = false;
+      var playback = music.play();
+      if (playback && playback.catch) playback.catch(function () {});
+    }
+  });
+  window.addEventListener('pagehide', function () {
+    if (music && !music.paused) {
+      resumeMusicWhenVisible = opening && !music.ended;
+      music.pause();
+    }
+  });
+  window.addEventListener('pageshow', function () {
+    if (document.hidden || !resumeMusicWhenVisible || !music || music.ended) return;
+    resumeMusicWhenVisible = false;
+    var playback = music.play();
+    if (playback && playback.catch) playback.catch(function () {});
+  });
+
   // Without motion support, or if the guest prefers reduced motion, skip the envelope.
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced || typeof Element.prototype.animate !== 'function') {
