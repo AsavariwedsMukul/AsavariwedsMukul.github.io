@@ -479,34 +479,14 @@
   var $ = function (id) { return document.getElementById(id); };
   var intro = $('intro'), envelope = $('envelope'), letter = $('letter'), flap = $('flap'),
       seal = $('seal'), invite = $('invite'), card = $('card'), music = $('weddingMusic');
-  var introMusicLoop = true;
-  var soundEnabled = false;
-
-  // First tap unlocks playback and loops the 31–33s envelope-closed cue.
-  // The next tap starts the opening at exactly 33s and lets the track continue.
-  function startClosedEnvelopeMusic() {
-    if (!music) return;
-    introMusicLoop = true;
-    music.loop = false;
-    try { music.currentTime = 31; } catch (e) {}
-    var playback = music.play();
-    if (playback && playback.catch) playback.catch(function () {});
-  }
-  function keepIntroMusicLooping() {
-    if (introMusicLoop && music && music.currentTime >= 32.95) {
-      music.currentTime = 31;
-    }
-  }
+  // Music starts only when the guest opens the envelope, from 33 seconds to the end.
   function startOpeningMusic() {
     if (!music) return;
-    introMusicLoop = false;
-    music.removeEventListener('timeupdate', keepIntroMusicLooping);
     music.loop = false;
     try { music.currentTime = 33; } catch (e) {}
     var playback = music.play();
     if (playback && playback.catch) playback.catch(function () {});
   }
-  if (music) music.addEventListener('timeupdate', keepIntroMusicLooping);
 
   // Without motion support, or if the guest prefers reduced motion, skip the envelope.
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -567,15 +547,6 @@
 
   envelope.addEventListener('click', function () {
     if (opening) return;
-    // Browsers require a guest gesture before audio can play. Use the first tap
-    // to make the closed-envelope musical cue audible; the second tap opens it.
-    if (!soundEnabled) {
-      soundEnabled = true;
-      startClosedEnvelopeMusic();
-      var captionText = $('caption').querySelector('b');
-      if (captionText) captionText.textContent = 'Music is playing · Tap again to open';
-      return;
-    }
     opening = true;
     startOpeningMusic();
     openEnvelope();
