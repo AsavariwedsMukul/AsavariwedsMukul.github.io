@@ -206,7 +206,7 @@
   .pill-row .sw { width: 1.35em; height: 1.35em; color: var(--ink); flex: none; }
   .pill {
     padding: .1em .75em .2em; border: 1.5px solid var(--ink); border-radius: .5em;
-    font: 700 1.5em/1.35 var(--font); color: var(--ink);
+    font: 700 1.5em/1.35 'Noto Serif Devanagari', var(--font); color: var(--ink);
   }
   .card .pill-row { font-size: 15px; }
 
@@ -222,7 +222,7 @@
   .parents-mr { text-wrap: balance; margin: 2px 0 0; font: 600 14px/1.6 'Noto Serif Devanagari', var(--font); color: var(--ink-soft); }
 
   .presence-note { margin: 24px auto 0; padding: 13px 8px 2px; max-width: 88%; border-top: 1px solid var(--line); text-align: center; }
-  .presence-note .mr { margin: 0; font: 600 16px/1.65 var(--font); color: var(--ink); letter-spacing: .01em; }
+  .presence-note .mr { margin: 0; font: 600 16px/1.65 'Noto Serif Devanagari', var(--font); color: var(--ink); letter-spacing: .01em; }
   .presence-note .en { margin: 3px 0 0; font: italic 600 15.5px/1.5 'Cormorant Garamond', serif; color: var(--ink); }
 
   .weds { margin: 10px 0; font: 600 14px/1 var(--font); letter-spacing: .3em; text-transform: uppercase; color: var(--ink-soft); }
@@ -479,12 +479,14 @@
   var $ = function (id) { return document.getElementById(id); };
   var intro = $('intro'), envelope = $('envelope'), letter = $('letter'), flap = $('flap'),
       seal = $('seal'), invite = $('invite'), card = $('card'), music = $('weddingMusic');
+  if (music) music.volume = 0.45;
   // Music starts only when the guest opens the envelope, from 33 seconds to the end.
   function startOpeningMusic() {
     if (!music) return;
     music.loop = false;
     try { music.currentTime = 33; } catch (e) {}
-    var playback = music.play();
+    music.volume = 0.45;
+      var playback = music.play();
     if (playback && playback.catch) playback.catch(function () {});
   }
 
@@ -498,6 +500,7 @@
       if (resumeMusicWhenVisible) music.pause();
     } else if (resumeMusicWhenVisible && !music.ended) {
       resumeMusicWhenVisible = false;
+      music.volume = 0.45;
       var playback = music.play();
       if (playback && playback.catch) playback.catch(function () {});
     }
@@ -511,7 +514,8 @@
   window.addEventListener('pageshow', function () {
     if (document.hidden || !resumeMusicWhenVisible || !music || music.ended) return;
     resumeMusicWhenVisible = false;
-    var playback = music.play();
+    music.volume = 0.45;
+      var playback = music.play();
     if (playback && playback.catch) playback.catch(function () {});
   });
 
