@@ -471,7 +471,7 @@
 
 <!-- Wedding music: starts with the envelope interaction -->
 <audio id="weddingMusic" preload="auto">
-  <source src="tilak-kamod.mp3" type="audio/mpeg">
+  <source src="invitation-music.mpeg" type="audio/mpeg">
 </audio>
 
 <script>
@@ -482,13 +482,24 @@
   var intro = $('intro'), envelope = $('envelope'), letter = $('letter'), flap = $('flap'),
       seal = $('seal'), invite = $('invite'), card = $('card'), music = $('weddingMusic');
   if (music) music.volume = 0.45;
-  // Music starts only when the guest opens the envelope, from 33 seconds to the end.
+  // Play the requested invitation-music excerpt (1:48–2:22) from
+  // the moment the envelope is opened, then repeat that excerpt continuously.
+  var MUSIC_START = 108;
+  var MUSIC_END = 142;
+  if (music) {
+    music.volume = 0.45;
+    music.addEventListener('timeupdate', function () {
+      if (music.currentTime >= MUSIC_END) {
+        music.currentTime = MUSIC_START;
+      }
+    });
+  }
   function startOpeningMusic() {
     if (!music) return;
-    music.loop = false;
-    try { music.currentTime = 33; } catch (e) {}
+    music.loop = false; // The timeupdate handler loops only the selected excerpt.
+    try { music.currentTime = MUSIC_START; } catch (e) {}
     music.volume = 0.45;
-      var playback = music.play();
+    var playback = music.play();
     if (playback && playback.catch) playback.catch(function () {});
   }
 
