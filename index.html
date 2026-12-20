@@ -486,19 +486,88 @@
   // the moment the envelope is opened, then repeat that excerpt continuously.
   var MUSIC_START = 108;
   var MUSIC_END = 142;
+  var MUSIC_VOLUME = 0.45;
+  var FADE_OUT_SECONDS = 3;
+  var FADE_IN_SECONDS = 1.5;
+
+  var audioCtx = null;
+  var gainNode = null;
+  var isFadingOut = false;
+
+  function setupAudioFade() {
+    if (!music || audioCtx) return;
+    try {
+      var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      audioCtx = new AudioContextClass();
+      var source = audioCtx.createMediaElementSource(music);
+      gainNode = audioCtx.createGain();
+      gainNode.gain.setValueAtTime(MUSIC_VOLUME, audioCtx.currentTime);
+      source.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      music.volume = 1; // Volume is controlled via GainNode
+    } catch (e) {
+      audioCtx = null;
+      gainNode = null;
+    }
+  }
+
+  function setMusicGain(target, duration) {
+    if (gainNode && audioCtx) {
+      var now = audioCtx.currentTime;
+      gainNode.gain.cancelScheduledValues(now);
+      if (duration > 0) {
+        var current = Math.max(gainNode.gain.value, 0.0001);
+        gainNode.gain.setValueAtTime(current, now);
+        gainNode.gain.linearRampToValueAtTime(Math.max(target, 0), now + duration);
+      } else {
+        gainNode.gain.setValueAtTime(target, now);
+      }
+    } else if (music) {
+      music.volume = Math.max(0, Math.min(1, target));
+    }
+  }
+
   if (music) {
-    music.volume = 0.45;
+    music.volume = MUSIC_VOLUME;
     music.addEventListener('timeupdate', function () {
-      if (music.currentTime >= MUSIC_END) {
-        music.currentTime = MUSIC_START;
+      var t = music.currentTime;
+      var remaining = MUSIC_END - t;
+
+      // Jump back to start at the end of the excerpt and fade back in
+      if (t >= MUSIC_END) {
+        isFadingOut = false;
+        setMusicGain(0, 0);
+        try { music.currentTime = MUSIC_START; } catch (e) {}
+        setMusicGain(MUSIC_VOLUME, FADE_IN_SECONDS);
+        return;
+      }
+
+      // Smoothly fade out during the last FADE_OUT_SECONDS before MUSIC_END
+      if (remaining <= FADE_OUT_SECONDS && !isFadingOut) {
+        isFadingOut = true;
+        setMusicGain(0, Math.max(remaining, 0.2));
+      } else if (!gainNode && remaining <= FADE_OUT_SECONDS) {
+        // Fallback linear fade for browsers without Web Audio GainNode
+        var ratio = Math.max(0, remaining / FADE_OUT_SECONDS);
+        music.volume = MUSIC_VOLUME * ratio;
+      } else if (!gainNode && t >= MUSIC_START && t < MUSIC_START + FADE_IN_SECONDS) {
+        var inRatio = Math.min(1, (t - MUSIC_START) / FADE_IN_SECONDS);
+        music.volume = MUSIC_VOLUME * inRatio;
       }
     });
   }
   function startOpeningMusic() {
     if (!music) return;
     music.loop = false; // The timeupdate handler loops only the selected excerpt.
+    setupAudioFade();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(function () {});
+    }
+    isFadingOut = false;
     try { music.currentTime = MUSIC_START; } catch (e) {}
-    music.volume = 0.45;
+    setMusicGain(0, 0);
+    setMusicGain(MUSIC_VOLUME, FADE_IN_SECONDS);
     var playback = music.play();
     if (playback && playback.catch) playback.catch(function () {});
   }
