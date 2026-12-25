@@ -250,40 +250,27 @@
     80% { opacity: 1; }
     100% { left: 118%; opacity: 0; }
   }
-  /* Language toggle pill at the top of the invitation */
-  .lang-toggle-wrap {
-    margin: 0 0 14px;
-    text-align: center;
-  }
+  /* Language switch: the card's cream, rose and fine rules, with the chosen language filled in */
+  .lang-toggle-wrap { margin: 0 0 14px; text-align: center; }
   .lang-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 40px;
-    padding: 0 18px;
-    border-radius: 999px;
-    border: 1px solid color-mix(in srgb, var(--sage-line) 55%, transparent);
-    background: color-mix(in srgb, var(--cream) 88%, #ffffff);
-    color: var(--ink);
-    font: 600 13.5px/1 var(--font);
-    letter-spacing: .01em;
-    cursor: pointer;
-    box-shadow: 0 4px 12px -6px rgba(60,45,40,.28);
-    transition: transform .2s var(--out), background-color .2s, border-color .2s, box-shadow .2s;
+    position: relative; display: inline-grid; grid-template-columns: 1fr 1fr;
+    width: min(100%, 248px); padding: 4px; background: var(--cream);
+    border: 1.5px solid var(--rose-line); border-radius: 12px;
+    box-shadow: 0 10px 22px -16px rgba(60,45,40,.55);
   }
-  .lang-toggle:hover {
-    background: #f5f0ea;
-    border-color: var(--sage-line);
-    box-shadow: 0 6px 16px -6px rgba(60,45,40,.35);
+  .lang-toggle::before {
+    content: ''; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px);
+    border-radius: 8px; background: var(--rose-2); transition: transform .5s var(--out);
   }
-  .lang-toggle:active { transform: scale(.97); }
-  .lang-toggle .spark-ico {
-    width: 15px;
-    height: 15px;
-    color: #b78d4a;
-    flex: none;
+  .lang-toggle[data-active="en"]::before { transform: translateX(100%); }
+  .lang-toggle button {
+    position: relative; min-height: 40px; padding: 0 8px; border: 0; border-radius: 8px;
+    background: none; color: var(--ink-soft); cursor: pointer;
   }
+  .lang-toggle button[aria-pressed="true"] { color: var(--ink); }
+  .lang-toggle [data-lang="mr"] { font: 400 18px/1.2 'Yatra One', 'Noto Serif Devanagari', var(--font); }
+  .lang-toggle [data-lang="en"] { font: 700 19px/1.2 'Cormorant Garamond', serif; letter-spacing: .03em; }
+  @media (prefers-reduced-motion: reduce) { .lang-toggle::before { transition: none; } }
   .field { position: relative; background: var(--sage); padding: 12px; overflow: hidden; }
   .arch {
     position: relative; border: 1.5px solid var(--sage-line);
@@ -333,25 +320,26 @@
 
   .honorific { display: block; font: 600 13px/1.4 var(--font); letter-spacing: .08em; color: var(--ink-soft); }
   .name {
-    margin: 0; font: 400 61px/1.3 'Parisienne', 'Mukta', cursive;
+    margin: 4px 0; font: 400 61px/1.3 'Parisienne', 'Mukta', cursive;
     letter-spacing: .005em; color: var(--ink);
   }
   .name-mr {
-    margin: 4px 0 6px; font: 400 44px/1.25 'Yatra One', 'Noto Serif Devanagari', var(--font);
+    margin: 4px 0; font: 400 44px/1.25 'Yatra One', 'Noto Serif Devanagari', var(--font);
     color: var(--ink);
   }
   .parents { margin: 2px 0 0; font: 500 15px/1.45 var(--font); color: var(--ink-soft); }
-  .parents b { text-wrap: balance; display: block; font: 600 18px/1.4 'Cormorant Garamond', serif; letter-spacing: .015em; color: var(--ink); }
+  .parents b { text-wrap: balance; display: block; font: 600 min(18px, 4.4vw)/1.4 'Cormorant Garamond', serif; letter-spacing: .015em; color: var(--ink); }
   .parents-mr { text-wrap: balance; margin: 2px 0 0; font: 600 14px/1.6 'Noto Serif Devanagari', var(--font); color: var(--ink-soft); }
 
   .presence-note { margin: 24px auto 0; padding: 13px 8px 2px; max-width: 88%; border-top: 1px solid var(--line); text-align: center; }
   .presence-note .mr { margin: 0; font: 600 16px/1.65 'Noto Serif Devanagari', var(--font); color: var(--ink); letter-spacing: .01em; }
-  .presence-note .en { margin: 3px 0 0; font: italic 600 15.5px/1.5 'Cormorant Garamond', serif; color: var(--ink); }
+  .presence-note .en { margin: 0; font: italic 600 15.5px/1.5 'Cormorant Garamond', serif; color: var(--ink); }
 
   .weds { margin: 10px 0; font: 600 14px/1 var(--font); letter-spacing: .3em; text-transform: uppercase; color: var(--ink-soft); }
-  .weds-mr { margin: 12px 0; font: 600 15px/1.2 'Noto Serif Devanagari', var(--font); letter-spacing: .04em; color: var(--ink-soft); }
+  .weds-mr { margin: 10px 0; font: 600 15px/1.2 'Noto Serif Devanagari', var(--font); letter-spacing: .04em; color: var(--ink-soft); }
 
   .sec { margin-top: 36px; }
+  .eq { align-content: center; }
 
   .label {
     display: inline-flex; align-items: center; gap: 9px; margin: 0 0 6px;
@@ -524,13 +512,11 @@
 <!-- ============ INVITATION ============ -->
 <div class="invite" id="invite" hidden>
     <div class="lang-toggle-wrap">
-      <button type="button" class="lang-toggle" id="lang-toggle" aria-live="polite">
-        <svg class="spark-ico" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="currentColor" d="M12 2l2.1 6.3L20.4 10l-6.3 1.7L12 18l-2.1-6.3L3.6 10l6.3-1.7L12 2zm7 12l1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14z"/>
-        </svg>
-        <span id="lang-toggle-label">English मध्ये पहा / Switch to English</span>
-      </button>
+    <div class="lang-toggle" id="lang-toggle" role="group" aria-label="भाषा / Language" data-active="mr">
+      <button type="button" data-lang="mr" lang="mr" aria-pressed="true">मराठी</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
     </div>
+  </div>
   <div class="card-stage" id="card-stage">
     <!-- FIRST CARD: MARATHI INVITATION -->
     <main class="card is-active" id="card" lang="mr">
@@ -674,7 +660,7 @@
   var intro = $('intro'), envelope = $('envelope'), letter = $('letter'), flap = $('flap'),
       seal = $('seal'), invite = $('invite'), card = $('card'), cardEn = $('card-en'),
       cardStage = $('card-stage'), magicVeil = $('magic-veil'), sparkleCanvas = $('sparkle-canvas'),
-      langToggle = $('lang-toggle'), langToggleLabel = $('lang-toggle-label'), music = $('weddingMusic');
+      langToggle = $('lang-toggle'), music = $('weddingMusic');
   // the moment the envelope is opened, then repeat that excerpt continuously.
   var MUSIC_START = 108;
   var MUSIC_END = 142;
@@ -799,11 +785,13 @@
   var isTransitioning = false;
   var autoSwitchTimer = null;
 
-  function setToggleLabel(lang) {
-    if (!langToggleLabel) return;
-    langToggleLabel.textContent = (lang === 'mr')
-      ? 'English मध्ये पहा / Switch to English'
-      : 'मराठी मध्ये पहा / Switch to Marathi';
+  function setToggleState(lang) {
+    if (!langToggle) return;
+    langToggle.setAttribute('data-active', lang);
+    var options = langToggle.querySelectorAll('button');
+    for (var i = 0; i < options.length; i++) {
+      options[i].setAttribute('aria-pressed', String(options[i].getAttribute('data-lang') === lang));
+    }
   }
 
   function applyLanguageInstant(lang) {
@@ -815,7 +803,7 @@
     cardEn.classList.toggle('is-active', !showMr);
     cardEn.classList.toggle('is-hidden', showMr);
     cardEn.setAttribute('aria-hidden', String(showMr));
-    setToggleLabel(lang);
+    setToggleState(lang);
   }
 
   function runSparkleDustBurst() {
@@ -934,15 +922,56 @@
   }
 
   if (langToggle) {
-    langToggle.addEventListener('click', function () {
-      switchLanguage(activeLang === 'mr' ? 'en' : 'mr');
+    langToggle.addEventListener('click', function (event) {
+      var option = event.target.closest('button');
+      if (!option) return;
+      // Choosing a language, even the current one, cancels the automatic switch
+      clearTimeout(autoSwitchTimer);
+      autoSwitchTimer = null;
+      switchLanguage(option.getAttribute('data-lang'));
     });
+  }
+
+  /* Give each Marathi block and its English counterpart the same height, so nothing
+     moves up or down when the language changes. */
+  function alignPair(a, b) {
+    if (a.tagName === 'SECTION' && a.children.length === b.children.length) {
+      for (var i = 0; i < a.children.length; i++) alignPair(a.children[i], b.children[i]);
+      return;
+    }
+    a.style.minHeight = b.style.minHeight = '';
+    // The date block has one line more in Marathi: keep it top-aligned so both headings meet.
+    if (a.tagName !== 'SECTION') {
+      a.classList.add('eq');
+      b.classList.add('eq');
+    }
+    var height = Math.max(a.offsetHeight, b.offsetHeight);
+    if (height) a.style.minHeight = b.style.minHeight = height + 'px';
+  }
+  function alignCards() {
+    if (invite.hidden) return;
+    var mr = card.querySelector('.arch').children, en = cardEn.querySelector('.arch').children;
+    for (var i = 0; i < mr.length && i < en.length; i++) alignPair(mr[i], en[i]);
+  }
+  function realign() {
+    alignCards();
+    if (letter && !intro.hidden && typeof opening !== 'undefined' && !opening && !invite.hidden) fillLetter();
+  }
+  var alignTimer;
+  window.addEventListener('resize', function () {
+    clearTimeout(alignTimer);
+    alignTimer = setTimeout(realign, 150);
+  });
+  if (document.fonts) {
+    document.fonts.ready.then(realign);
+    if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', realign);
   }
 
   if (reduced || typeof Element.prototype.animate !== 'function') {
     intro.hidden = true;
     invite.hidden = false;
     applyLanguageInstant('mr');
+    alignCards();
     return;
   }
 
@@ -972,6 +1001,7 @@
     invite.inert = true;
     invite.hidden = false;
     card.style.willChange = 'transform, opacity';   // build the card's layer now, not mid-animation
+    alignCards();
     fillLetter();
   }
 
@@ -985,12 +1015,6 @@
     letter.textContent = '';
     letter.appendChild(copy);
   }
-
-  var resizeTimer;
-  window.addEventListener('resize', function () {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { if (!opening && !invite.hidden) fillLetter(); }, 150);
-  });
 
   var idle = window.requestIdleCallback || function (fn) { setTimeout(fn, 600); };
   window.addEventListener('load', function () { idle(prepare, { timeout: 1500 }); });
