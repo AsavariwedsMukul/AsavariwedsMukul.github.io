@@ -176,15 +176,19 @@
   .card-stage {
     position: relative;
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     border-radius: 3px;
   }
   .card-stage > .card {
+    display: flex;
+    flex-direction: column;
     grid-area: 1 / 1;
     margin-top: 0;
     transition: opacity .85s var(--out), filter .85s var(--out), transform .85s var(--out);
     will-change: opacity, filter, transform;
   }
+  .card-stage > .card > .field { flex: 1; display: flex; flex-direction: column; }
+  .card-stage > .card > .field > .arch { flex: 1; align-content: center; }
   .card-stage > .card.is-active {
     opacity: 1;
     filter: blur(0px);
@@ -202,8 +206,8 @@
   /* Magical sparkle canvas & sweeping shimmer veil */
   .sparkle-canvas {
     position: absolute;
-    inset: -28px -18px;
-    width: calc(100% + 36px);
+    inset: -28px -16px;
+    width: calc(100% + 32px);
     height: calc(100% + 56px);
     pointer-events: none;
     z-index: 6;
@@ -246,7 +250,7 @@
     80% { opacity: 1; }
     100% { left: 118%; opacity: 0; }
   }
-  /* Subtle language toggle pill above View location */
+  /* Language toggle pill at the top of the invitation */
   .lang-toggle-wrap {
     margin: 0 0 14px;
     text-align: center;
@@ -323,7 +327,7 @@
     letter-spacing: .04em;
     padding: .24em .85em .26em;
   }
-  .card .pill-row { font-size: 15px; }
+  .card .pill-row { font-size: min(15px, 3.7vw); }
 
   .lead { margin: 18px auto 14px; max-width: 26ch; font: 500 16px/1.4 var(--font); color: var(--ink-soft); text-wrap: balance; }
 
@@ -519,6 +523,14 @@
 
 <!-- ============ INVITATION ============ -->
 <div class="invite" id="invite" hidden>
+    <div class="lang-toggle-wrap">
+      <button type="button" class="lang-toggle" id="lang-toggle" aria-live="polite">
+        <svg class="spark-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M12 2l2.1 6.3L20.4 10l-6.3 1.7L12 18l-2.1-6.3L3.6 10l6.3-1.7L12 2zm7 12l1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14z"/>
+        </svg>
+        <span id="lang-toggle-label">English मध्ये पहा / Switch to English</span>
+      </button>
+    </div>
   <div class="card-stage" id="card-stage">
     <!-- FIRST CARD: MARATHI INVITATION -->
     <main class="card is-active" id="card" lang="mr">
@@ -642,14 +654,6 @@
   </div>
 
   <div class="below">
-    <div class="lang-toggle-wrap">
-      <button type="button" class="lang-toggle" id="lang-toggle" aria-live="polite">
-        <svg class="spark-ico" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="currentColor" d="M12 2l2.1 6.3L20.4 10l-6.3 1.7L12 18l-2.1-6.3L3.6 10l6.3-1.7L12 2zm7 12l1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14z"/>
-        </svg>
-        <span id="lang-toggle-label">English मध्ये पहा / Switch to English</span>
-      </button>
-    </div>
     <a class="btn" target="_blank" rel="noopener noreferrer"
        href="https://www.google.com/maps/search/?api=1&amp;query=Shri+Virupaksha+Mangal+Karyalay+Ratnakar+Shankar+Khare+Marg+Panvel+410206">
       <svg aria-hidden="true"><use href="#pin"/></svg>View location
@@ -1066,6 +1070,8 @@
     animate(letter, [{ opacity: 1 }, { opacity: 0 }], { duration: 220 });
     animate(envelope, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(90px) scale(.96)', opacity: 0 }],
       { duration: 650, easing: 'cubic-bezier(.5,0,.75,0)' });
+    animate(invite.querySelector('.lang-toggle-wrap'), [{ opacity: 0 }, { opacity: 1 }],
+      { duration: 600, delay: 900, easing: 'ease-out', fill: 'backwards' });
     animate(invite.querySelector('.below'), [{ opacity: 0 }, { opacity: 1 }],
       { duration: 600, delay: 900, easing: 'ease-out', fill: 'backwards' });
 
